@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sweet Greetings - การ์ดอวยพรส่งให้เพื่อน</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Outfit:wght@300;400;600&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- html2canvas for saving image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- qrcode.js for QR Code generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- canvas-confetti for confession success -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container" id="app-container">
+        <!-- Sidebar for Controls -->
+        <aside class="controls-section" id="controls-section">
+            <header>
+                <h1>Sweet Greetings</h1>
+                <p>สร้างการ์ดอวยพรสุดพิเศษและส่งลิงก์ให้คนที่คุณรัก</p>
+            </header>
+
+            <form id="card-form">
+                <div class="input-group">
+                    <label for="occasion"><i class="ph ph-sparkle"></i> โอกาสพิเศษ (Occasion)</label>
+                    <select id="occasion" name="occasion">
+                        <option value="birthday">วันเกิด (Birthday)</option>
+                        <option value="valentine">วันวาเลนไทน์ (Valentine)</option>
+                        <option value="confess">ขอเป็นแฟน (Confess Love) ❤️</option>
+                        <option value="general">อวยพรทั่วไป (General Wishes)</option>
+                    </select>
+                </div>
+
+                <!-- NEW: Color Selector -->
+                <div class="input-group">
+                    <label><i class="ph ph-palette"></i> สีของการ์ด (Card Color)</label>
+                    <div class="color-presets">
+                        <button type="button" class="color-btn active" data-color="#ffffff" style="background-color: #ffffff; border: 1px solid #ddd;"></button>
+                        <button type="button" class="color-btn" data-color="#fff0f5" style="background-color: #fff0f5;"></button>
+                        <button type="button" class="color-btn" data-color="#ffe3e3" style="background-color: #ffe3e3;"></button>
+                        <button type="button" class="color-btn" data-color="#e3f2fd" style="background-color: #e3f2fd;"></button>
+                        <button type="button" class="color-btn" data-color="#f3e5f5" style="background-color: #f3e5f5;"></button>
+                        <button type="button" class="color-btn" data-color="#fff3e0" style="background-color: #fff3e0;"></button>
+                        <button type="button" class="color-btn" data-color="#e8f5e9" style="background-color: #e8f5e9;"></button>
+                    </div>
+                </div>
+
+                <!-- NEW: Stickers Panel -->
+                <div class="input-group">
+                    <label><i class="ph ph-sticker"></i> สติกเกอร์ (คลิกเพื่อเพิ่มลงการ์ดแล้วลากได้เลย)</label>
+                    <div class="stickers-panel">
+                        <button type="button" class="sticker-select-btn" data-emoji="💖">💖</button>
+                        <button type="button" class="sticker-select-btn" data-emoji="🎈">🎈</button>
+                        <button type="button" class="sticker-select-btn" data-emoji="🎂">🎂</button>
+                        <button type="button" class="sticker-select-btn" data-emoji="🧸">🧸</button>
+                        <button type="button" class="sticker-select-btn" data-emoji="🌸">🌸</button>
+                        <button type="button" class="sticker-select-btn" data-emoji="🎁">🎁</button>
+                        <button type="button" class="sticker-select-btn" data-emoji="✨">✨</button>
+                        <button type="button" class="sticker-select-btn" data-emoji="🐱">🐱</button>
+                        <button type="button" class="sticker-select-btn" data-emoji="🎉">🎉</button>
+                        <button type="button" class="sticker-select-btn" data-emoji="🍀">🍀</button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="ph ph-image"></i> รูปภาพบนการ์ด (Photo)</label>
+                    <div class="photo-options" style="display: flex; flex-direction: column; gap: 8px;">
+                        <input type="file" id="photo-upload" accept="image/*" class="file-input" style="font-size: 12px; padding: 8px;">
+                        <span style="font-size: 12px; color: var(--text-muted); text-align: center;">หรือวางลิงก์รูปภาพด้านล่าง</span>
+                        <input type="text" id="photo-url" placeholder="https://example.com/image.jpg" style="padding: 10px 12px; font-size: 13px;">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="recipient"><i class="ph ph-user"></i> ถึง (To)</label>
+                    <input type="text" id="recipient" placeholder="ชื่อผู้รับ" value="Jane Doe">
+                </div>
+
+                <div class="input-group">
+                    <label for="message"><i class="ph ph-envelope-open"></i> ข้อความอวยพร (Message)</label>
+                    <textarea id="message" rows="4" placeholder="เขียนข้อความอวยพรของคุณที่นี่...">ขอให้มีความสุขมากๆ ในวันเกิดปีนี้นะ คิดสิ่งใดขอให้สมความปรารถนา สุขภาพร่างกายแข็งแรงจ้า!</textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="sender"><i class="ph ph-pen-nib"></i> จาก (From)</label>
+                    <input type="text" id="sender" placeholder="ชื่อผู้ส่ง" value="John">
+                </div>
+
+                <button type="button" id="download-btn" class="primary-btn">
+                    <i class="ph ph-download-simple"></i> ดาวน์โหลดการ์ด (PNG)
+                </button>
+                
+                <button type="button" id="share-btn" class="secondary-btn">
+                    <i class="ph ph-link"></i> สร้างลิงก์ส่งให้เพื่อน & QR Code
+                </button>
+
+                <div id="qr-container" class="qr-container">
+                    <p style="font-weight: 600; color: var(--dark-red); margin-bottom: 5px;">คัดลอกลิงก์ด้านล่างนี้ส่งให้เพื่อนได้เลย!</p>
+                    <input type="text" id="share-url" readonly style="text-align: center; font-weight: bold; color: var(--text-main);">
+                    <button type="button" id="copy-link-btn" class="primary-btn" style="margin-top: 5px; padding: 12px;">
+                        <i class="ph ph-copy"></i> คัดลอกลิงก์ (Copy Link)
+                    </button>
+                    <div id="qrcode" style="margin-top: 15px;"></div>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 5px;">หรือให้เพื่อนสแกน QR Code นี้เพื่อเปิดดูการ์ด</p>
+                </div>
+            </form>
+        </aside>
+
+        <!-- Main Area for Preview -->
+        <main class="preview-section" id="preview-section">
+
+            
+            <div class="card-wrapper" id="card-capture-area">
+                <!-- Envelope Structure -->
+                <div class="envelope" id="envelope-container">
+                    <div class="envelope-back"></div>
+                    <div class="envelope-front"></div>
+                    
+                    <!-- The actual card inside the envelope -->
+                    <div id="greeting-card" class="card theme-birthday">
+                        <div class="card-decorations"></div>
+                        
+                        <!-- NEW: Container for Draggable Stickers on the card -->
+                        <div class="card-stickers-container" id="card-stickers-container"></div>
+                        
+                        <div class="card-content">
+                            <h2 class="card-title" id="card-occasion-text">Happy Birthday!</h2>
+                            
+                            <div class="card-photo-container" id="card-photo-container">
+                                <img id="card-photo" src="" alt="Uploaded Photo">
+                            </div>
+
+                            <h3 class="card-to">Dear <span id="preview-recipient">Jane Doe</span>,</h3>
+                            <p class="card-message" id="preview-message">ขอให้มีความสุขมากๆ ในวันเกิดปีนี้นะ คิดสิ่งใดขอให้สมความปรารถนา สุขภาพร่างกายแข็งแรงจ้า!</p>
+                            
+                            <!-- Interactive Confession Section -->
+                            <div id="confession-section" class="confession-section">
+                                <div class="confession-buttons">
+                                    <button type="button" id="btn-yes" class="conf-btn yes-btn">ตกลง (Yes) ❤️</button>
+                                    <button type="button" id="btn-no" class="conf-btn no-btn">ไม่ตกลง (No)</button>
+                                </div>
+                                <div id="confession-response" class="confession-response">
+                                    <h3>เย้! ตกลงแล้วนะ รักที่สุดเลยคุณแฟน ❤️🥰</h3>
+                                </div>
+                            </div>
+                            
+                            <p class="card-from">With love,<br><span id="preview-sender">John</span></p>
+                        </div>
+                    </div>
+
+                    <div class="envelope-flap" id="envelope-flap"></div>
+                </div>
+            </div>
+            
+            <button id="toggle-envelope-btn" class="toggle-btn">
+                <i class="ph ph-envelope-open"></i> เปิด/ปิด ซองจดหมาย (Open/Close)
+            </button>
+        </main>
+    </div>
+
+    <!-- Overlay Backdrop when card is pulled out -->
+    <div class="card-overlay-backdrop" id="card-overlay-backdrop"></div>
+
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>
